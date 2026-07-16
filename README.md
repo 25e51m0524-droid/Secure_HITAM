@@ -2,7 +2,7 @@
 
 This version includes:
 
-- Same dark green UI
+
 - App name: Secure HITAM
 - Email verification for Student, Mentor, and Guard accounts
 - Student email format rule: `rollno@hitam.org`
@@ -16,18 +16,6 @@ This version includes:
 
 ## Demo Verified Accounts
 
-These accounts are already verified:
-
-| Role | Username | Password |
-|---|---|---|
-| Student | student | student |
-| Mentor | mentor | mentor |
-| Guard | guard | guard |
-| Admin | admin | admin |
-| Student | 23cse001 | hitam123 |
-| Mentor | faculty01 | mentor123 |
-| Guard | security01 | guard123 |
-
 ## Run
 
 ```bash
@@ -38,11 +26,6 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open:
-
-```text
-http://127.0.0.1:5000
-```
 
 ## Gmail Verification Setup
 
