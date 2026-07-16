@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block content %}
+
+{% if active_emergencies %}
+<div class="danger-panel">
+  <h2>🚨 Active Campus Emergency</h2>
+  {% for em in active_emergencies %}
+  <p><strong>{{ em["emergency_type"] }}</strong> at {{ em["location"] }}: {{ em["message"] }}</p>
+  {% endfor %}
+</div>
+{% endif %}
+
+<h1>👨‍🎓 Student Dashboard</h1>
+
+<div class="grid stagger">
+  <section class="card">
+    <h2>🎫 Request Gate Pass</h2>
+    <form method="POST" action="{{ url_for('create_gate_pass') }}">
+      <label>Roll Number</label>
+      <input type="text" name="roll_no" required>
+
+      <label>Department</label>
+      <input type="text" name="department" placeholder="CSE / ECE / MECH" required>
+
+      <label>Reason</label>
+      <textarea name="reason" placeholder="Why do you need to leave campus?" required></textarea>
+
+      <label>Expected Out Time</label>
+      <input type="time" name="out_time" required>
+
+      <button class="btn success" type="submit" style="width:100%;margin-top:18px;">Send Request →</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>⚠️ Report a Problem</h2>
+    <form method="POST" action="{{ url_for('create_complaint') }}">
+      <label>Description</label>
+      <textarea name="description" placeholder="Explain the issue clearly." required></textarea>
+
+      <button class="btn primary" type="submit" style="width:100%;margin-top:18px;">Submit Report →</button>
+    </form>
+  </section>
+</div>
+
+<section class="card">
+  <h2>📋 My Gate Pass Requests</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Reason</th>
+          <th>Out Time</th>
+          <th>Status</th>
+          <th>Mentor Note & QR</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in gate_requests %}
+        <tr>
+          <td>{{ req["id"] }}</td>
+          <td>{{ req["reason"] }}</td>
+          <td>{{ req["out_time"] }}</td>
+          <td><span class="badge {{ req['status']|lower }}">{{ req["status"] }}</span></td>
+          <td>
+            {{ req["mentor_comment"] }}
+            {% if req["status"] == "Approved" and req["qr_code"] %}
+              <br><br>
+              <img class="qr-img" src="{{ url_for('static', filename=req['qr_code']) }}" alt="Gate Pass QR">
+              <span class="qr-note">📲 Scan at the gate</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="color:#4b7a5e;text-align:center;padding:24px;">No gate pass requests yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>🗂️ My Problem Reports</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Issue</th>
+          <th>Description</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for complaint in complaints %}
+        <tr>
+          <td>{{ complaint["issue_type"] }}</td>
+          <td>{{ complaint["description"] }}</td>
+          <td><span class="badge">{{ complaint["status"] }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" style="color:#4b7a5e;text-align:center;padding:24px;">No reports submitted yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}

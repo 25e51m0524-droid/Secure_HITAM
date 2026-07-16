@@ -1,0 +1,269 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>🛡️ Security & Admin Dashboard</h1>
+
+<div class="role-check">
+  <span>👤</span>
+  <strong>{{ session.get("full_name") }}</strong>
+  <span>|</span>
+  <span class="nav-role-badge">{{ session.get("role") }}</span>
+  <span>|</span>
+  <span>{{ session.get("email") }}</span>
+</div>
+
+<div class="stats-grid stagger">
+  <div class="stat-card">
+    <div class="stat-label">Approved Passes</div>
+    <strong>{{ approved_passes|length }}</strong>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Recent Visitors</div>
+    <strong>{{ visitors|length }}</strong>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Emergency Records</div>
+    <strong>{{ emergencies|length }}</strong>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Problem Reports</div>
+    <strong>{{ complaints|length }}</strong>
+  </div>
+</div>
+
+<div class="grid stagger">
+  <section class="card">
+    <h2>🚪 Record Visitor Entry</h2>
+    <form method="POST" action="{{ url_for('visitor_entry') }}">
+      <label>Visitor Name</label>
+      <input type="text" name="visitor_name" required>
+
+      <label>Phone</label>
+      <input type="text" name="phone" required>
+
+      <label>Purpose</label>
+      <input type="text" name="purpose" required>
+
+      <label>Person to Meet</label>
+      <input type="text" name="person_to_meet" required>
+
+      <button class="btn primary" type="submit" style="width:100%;margin-top:18px;">Record Entry →</button>
+    </form>
+  </section>
+
+  <section class="card emergency-card">
+    <h2>🚨 Create Emergency Alert</h2>
+    <form method="POST" action="{{ url_for('emergency_alert') }}">
+      <label>Emergency Type</label>
+      <input type="text" name="emergency_type" placeholder="Type of emergency" required>
+
+      <label>Location</label>
+      <input type="text" name="location" placeholder="Block A / Lab / Ground" required>
+
+      <label>Message</label>
+      <textarea name="message" required></textarea>
+
+      <button class="btn danger" type="submit" style="width:100%;margin-top:18px;">🚨 Send Alert</button>
+    </form>
+  </section>
+</div>
+
+{% if session.get('role') == 'Admin' %}
+<section class="card admin-card">
+  <h2>🧑‍💼 Admin User Management</h2>
+  <p>Delete a verified user ID instantly when needed.</p>
+  <form method="POST" action="{{ url_for('delete_user_id') }}">
+    <label>User ID</label>
+    <input type="text" name="delete_username" placeholder="e.g. 23cse001" required>
+    <button class="btn danger" type="submit" style="width:100%;margin-top:18px;">Delete User ID</button>
+  </form>
+</section>
+{% endif %}
+
+<section class="card">
+  <h2>🏠 Hostel Entry Logger</h2>
+  <form method="POST" action="{{ url_for('hostel_entry') }}">
+    <div class="grid" style="gap:16px;">
+      <div>
+        <label>Verified Student ID</label>
+        <input type="text" name="student_id" placeholder="e.g. 23cse001" required>
+      </div>
+      <div>
+        <label>Hostel</label>
+        <select name="hostel_name" required>
+          <option value="Boys Hostel">Boys Hostel</option>
+          <option value="Girls Hostel">Girls Hostel</option>
+        </select>
+      </div>
+      <div>
+        <label>Entry Type</label>
+        <select name="entry_type" required>
+          <option value="Entry">Entry</option>
+          <option value="Exit">Exit</option>
+          <option value="Late Entry">Late Entry</option>
+          <option value="Emergency Exit">Emergency Exit</option>
+        </select>
+      </div>
+      <div>
+        <label>Entry Time</label>
+        <input type="time" name="entry_time" required>
+      </div>
+    </div>
+    <label>Reason (optional)</label>
+    <textarea name="reason" placeholder="Optional reason" style="min-height:60px;"></textarea>
+    <button class="btn success" type="submit" style="margin-top:16px;">Record Hostel Entry →</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>📋 Recent Hostel Entries</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Student ID</th><th>Name</th><th>Hostel</th><th>Type</th><th>Reason</th><th>Time</th><th>Verified By</th></tr>
+      </thead>
+      <tbody>
+        {% for entry in hostel_entries %}
+        <tr>
+          <td>{{ entry["student_id"] }}</td>
+          <td>{{ entry["student_name"] }}</td>
+          <td>{{ entry["hostel_name"] }}</td>
+          <td><span class="badge approved">{{ entry["entry_type"] }}</span></td>
+          <td>{{ entry["reason"] }}</td>
+          <td>{{ entry["entry_time"] }}</td>
+          <td>{{ entry["verified_by"] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" style="color:#4b7a5e;text-align:center;padding:24px;">No hostel entries yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>✅ Approved Gate Passes</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Student</th><th>Roll No</th><th>Reason</th><th>Out Time</th><th>Pass & QR</th></tr>
+      </thead>
+      <tbody>
+        {% for pass in approved_passes %}
+        <tr>
+          <td>{{ pass["student_name"] }}</td>
+          <td>{{ pass["roll_no"] }}</td>
+          <td>{{ pass["reason"] }}</td>
+          <td>{{ pass["out_time"] }}</td>
+          <td>
+            <span class="badge approved">Approved</span>
+            {% if pass["qr_code"] %}
+            <br>
+            <img class="qr-img-small" src="{{ url_for('static', filename=pass['qr_code']) }}" alt="QR">
+            <br>
+            <a class="link-btn" href="{{ url_for('verify_gate_pass', request_id=pass['id']) }}" style="font-size:12px;">Verify →</a>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="color:#4b7a5e;text-align:center;padding:24px;">No approved passes.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>👥 Visitor Logs</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Purpose</th><th>Meet</th><th>Entry</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for visitor in visitors %}
+        <tr>
+          <td>{{ visitor["visitor_name"] }}</td>
+          <td>{{ visitor["purpose"] }}</td>
+          <td>{{ visitor["person_to_meet"] }}</td>
+          <td>{{ visitor["entry_time"] }}</td>
+          <td><span class="badge {% if visitor['status'] == 'Inside' %}active{% else %}resolved{% endif %}">{{ visitor["status"] }}</span></td>
+          <td>
+            {% if visitor["status"] == "Inside" %}
+            <form method="POST" action="{{ url_for('visitor_exit', visitor_id=visitor['id']) }}">
+              <button class="btn small success" type="submit">Mark Exit</button>
+            </form>
+            {% else %}
+            <span style="color:#4b7a5e;font-size:12px;">{{ visitor["exit_time"] }}</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="color:#4b7a5e;text-align:center;padding:24px;">No visitors recorded.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>🚨 Emergency Alerts</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Type</th><th>Location</th><th>Message</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for em in emergencies %}
+        <tr>
+          <td>{{ em["emergency_type"] }}</td>
+          <td>{{ em["location"] }}</td>
+          <td>{{ em["message"] }}</td>
+          <td><span class="badge {{ em['status']|lower }}">{{ em["status"] }}</span></td>
+          <td>
+            {% if em["status"] == "Active" %}
+            <form method="POST" action="{{ url_for('resolve_emergency', emergency_id=em['id']) }}">
+              <button class="btn success small" type="submit">✓ Resolve</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="color:#4b7a5e;text-align:center;padding:24px;">No emergency alerts.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card">
+  <h2>📝 Student Problem Reports</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr><th>Student</th><th>Issue</th><th>Description</th><th>Status</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for complaint in complaints %}
+        <tr>
+          <td>{{ complaint["student_name"] }}</td>
+          <td>{{ complaint["issue_type"] }}</td>
+          <td>{{ complaint["description"] }}</td>
+          <td><span class="badge">{{ complaint["status"] }}</span></td>
+          <td>
+            {% if complaint["status"] == "Open" %}
+            <form method="POST" action="{{ url_for('close_complaint', complaint_id=complaint['id']) }}">
+              <button class="btn small" type="submit">Close</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" style="color:#4b7a5e;text-align:center;padding:24px;">No problem reports.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}

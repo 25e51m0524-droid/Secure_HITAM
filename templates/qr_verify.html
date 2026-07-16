@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card qr-verify-card">
+    {% if valid and gate_pass["status"] == "Approved" %}
+        <h1>✅ Valid Gate Pass</h1>
+        <p><strong>Student:</strong> {{ gate_pass["student_name"] }}</p>
+        <p><strong>Roll No:</strong> {{ gate_pass["roll_no"] }}</p>
+        <p><strong>Department:</strong> {{ gate_pass["department"] }}</p>
+        <p><strong>Reason:</strong> {{ gate_pass["reason"] }}</p>
+        <p><strong>Out Time:</strong> {{ gate_pass["out_time"] }}</p>
+        <p><strong>Status:</strong> <span class="badge approved">{{ gate_pass["status"] }}</span></p>
+    {% elif valid %}
+        <h1>⚠️ Gate Pass Not Approved</h1>
+        <p>This gate pass exists but is not approved.</p>
+        <p><strong>Status:</strong> <span class="badge rejected">{{ gate_pass["status"] }}</span></p>
+    {% else %}
+        <h1>❌ Invalid Gate Pass</h1>
+        <p>This QR code does not match any gate pass in the system.</p>
+    {% endif %}
+</div>
+{% endblock %}

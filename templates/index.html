@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-wrapper">
+  <div class="login-container">
+
+    <div class="hero-card">
+      <!-- Animated tree icon -->
+      <span class="hero-tree">
+        <svg width="72" height="80" viewBox="0 0 36 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="15" y="28" width="6" height="10" rx="2" fill="#15803d"/>
+          <polygon points="18,6 30,24 6,24" fill="#166534"/>
+          <polygon points="18,2 29,19 7,19" fill="#16a34a"/>
+          <polygon points="18,0 27,14 9,14" fill="#22c55e"/>
+          <ellipse cx="13" cy="9" rx="2.2" ry="1.3" fill="rgba(255,255,255,0.2)" transform="rotate(-20 13 9)"/>
+        </svg>
+      </span>
+
+      <h1 >SecureHITAM</h1>
+      <p>Campus security, gate passes, and emergency management — all in one verified platform.</p>
+
+      <div class="hero-features">
+        <div class="hero-feature"><span class="hero-feature-dot"></span>QR-verified gate passes</div>
+        <div class="hero-feature"><span class="hero-feature-dot"></span>Real-time emergency alerts</div>
+        <div class="hero-feature"><span class="hero-feature-dot"></span>Hostel entry tracking</div>
+        <div class="hero-feature"><span class="hero-feature-dot"></span>HITAM email verification</div>
+      </div>
+    </div>
+
+    <form class="login-card" method="POST" action="{{ url_for('login') }}">
+      <h2>Welcome back</h2>
+
+      <label>User ID</label>
+      <input type="text" name="username" placeholder="e.g. 23cse045 / mentor / guard" required>
+
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Enter your password" required>
+
+      <button class="btn primary" type="submit">Sign In →</button>
+
+      <a class="link-btn" href="{{ url_for('register') }}">Don't have an account? Create Verified ID</a>
+    </form>
+
+  </div>
+</div>
+{% endblock %}

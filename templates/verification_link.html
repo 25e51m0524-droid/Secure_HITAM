@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+    <h1>Verification Link</h1>
+    <p>
+        Email sending is not configured yet. For local testing, click this verification link:
+    </p>
+
+    <a class="verification-link" href="{{ verification_link }}">{{ verification_link }}</a>
+
+    <p class="note">
+        To send real emails, open app.py and replace your Gmail and Gmail App Password in the mail config section.
+    </p>
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="login-wrapper">
+  <div class="login-container">
+
+    <div class="hero-card">
+      <span class="hero-tree">
+        <svg width="72" height="80" viewBox="0 0 36 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="15" y="28" width="6" height="10" rx="2" fill="#15803d"/>
+          <polygon points="18,6 30,24 6,24" fill="#166534"/>
+          <polygon points="18,2 29,19 7,19" fill="#16a34a"/>
+          <polygon points="18,0 27,14 9,14" fill="#22c55e"/>
+          <ellipse cx="13" cy="9" rx="2.2" ry="1.3" fill="rgba(255,255,255,0.2)" transform="rotate(-20 13 9)"/>
+        </svg>
+      </span>
+      <h1>Create Verified ID</h1>
+      <p>Register your account to get verified access to the campus system.</p>
+
+      <div class="hero-features">
+        <div class="hero-feature"><span class="hero-feature-dot"></span>Student: rollno@hitam.org</div>
+        <div class="hero-feature"><span class="hero-feature-dot"></span>Mentor: mentor@hitam.org</div>
+        <div class="hero-feature"><span class="hero-feature-dot"></span>Guard: guard@hitam.org</div>
+      </div>
+    </div>
+
+    <form class="login-card" method="POST" action="{{ url_for('register') }}">
+      <h2>Register</h2>
+
+      <label>Full Name</label>
+      <input type="text" name="full_name" placeholder="Your full name" required>
+
+      <label>User ID</label>
+      <input type="text" name="username" placeholder="Example: 23cse045" required>
+
+      <label>HITAM Email</label>
+      <input type="email" name="email" placeholder="23cse045@hitam.org" required>
+
+      <label>Password</label>
+      <input type="password" name="password" placeholder="Create a strong password" required>
+
+      <label>Role</label>
+      <select name="role" required>
+        <option value="Student">Student</option>
+        <option value="Mentor">Mentor</option>
+        <option value="Guard">Security Guard</option>
+      </select>
+
+      <button class="btn success" type="submit">Create & Verify Account</button>
+      <a class="link-btn" href="{{ url_for('login') }}">← Back to Login</a>
+
+      <div class="demo-box">
+        <strong>📌 Student ID rule</strong>
+        <p>If your User ID is <b>23cse045</b>, your email must be <b>23cse045@hitam.org</b></p>
+      </div>
+    </form>
+
+  </div>
+</div>
+{% endblock %}

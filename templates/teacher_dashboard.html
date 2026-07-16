@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+
+<h1>👩‍🏫 Mentor Approval Dashboard</h1>
+
+<section class="card">
+  <h2>⏳ Pending Gate Pass Requests</h2>
+
+  {% for req in pending_requests %}
+  <div class="request-card">
+    <p><strong>Student:</strong> {{ req["student_name"] }}</p>
+    <p><strong>Roll No:</strong> {{ req["roll_no"] }}</p>
+    <p><strong>Department:</strong> {{ req["department"] }}</p>
+    <p><strong>Reason:</strong> {{ req["reason"] }}</p>
+    <p><strong>Out Time:</strong> {{ req["out_time"] }}</p>
+
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+      <form method="POST" action="{{ url_for('decide_gate_pass', request_id=req['id'], decision='approve') }}" style="display:flex;gap:8px;flex:1;min-width:200px;">
+        <input type="text" name="comment" placeholder="Optional comment" style="flex:1;">
+        <button class="btn success" type="submit">✓ Approve</button>
+      </form>
+
+      <form method="POST" action="{{ url_for('decide_gate_pass', request_id=req['id'], decision='reject') }}" style="display:flex;gap:8px;flex:1;min-width:200px;">
+        <input type="text" name="comment" placeholder="Reason for rejection">
+        <button class="btn danger" type="submit">✕ Reject</button>
+      </form>
+    </div>
+  </div>
+  {% else %}
+  <p style="color:#4b7a5e;text-align:center;padding:24px 0;">✅ No pending requests — all clear!</p>
+  {% endfor %}
+</section>
+
+<section class="card">
+  <h2>📊 Recent Decisions</h2>
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>Student</th>
+          <th>Reason</th>
+          <th>Status</th>
+          <th>Comment</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for req in decided_requests %}
+        <tr>
+          <td>{{ req["student_name"] }}</td>
+          <td>{{ req["reason"] }}</td>
+          <td><span class="badge {{ req['status']|lower }}">{{ req["status"] }}</span></td>
+          <td>{{ req["mentor_comment"] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" style="color:#4b7a5e;text-align:center;padding:24px;">No decisions yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}
